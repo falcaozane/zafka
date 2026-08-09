@@ -1,0 +1,22 @@
+[package]
+name = "zafka"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+# Async runtime & networking
+tokio = { version = "1.0", features = ["full"] }
+bytes = "1.0"
+
+# Serialization (for our custom binary protocol)
+serde = { version = "1.0", features = ["derive"] }
+bincode = "1.3"  # Standard stable v1 configuration 
+
+# CLI arguments for the broker
+clap = { version = "4.5", features = ["derive"] }
+
+# Error handling & Logging
+anyhow = "1.0"
+thiserror = "2.0"  # Updated to modern v2 for better 2024 compiler diagnostics
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] } # Added env-filter for runtime toggle

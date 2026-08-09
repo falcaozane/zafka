@@ -48,7 +48,6 @@ async fn handle_client(mut socket: TcpStream, broker: Arc<Broker>) -> Result<(),
         while let Some(request) = decode::<Request>(&mut buf)? {
             debug!("Received request: {:?}", request);
             
-            // Route the request to the Broker Engine
                         let response = match request {
                 Request::CreateTopic { topic, partitions } => {
                     match broker.create_topic(topic, partitions).await {
@@ -56,14 +55,22 @@ async fn handle_client(mut socket: TcpStream, broker: Arc<Broker>) -> Result<(),
                         Err(e) => Response::Error(e),
                     }
                 },
-                // NEW: Handle Produce Requests
                 Request::Produce { topic, key, payload } => {
                     match broker.produce(&topic, key, payload).await {
                         Ok((partition, offset)) => Response::ProduceAck { partition, offset },
                         Err(e) => Response::Error(e),
                     }
                 },
-                _ => Response::Error("Command not implemented yet".to_string()),
+                // Make sure Fetch is ABOVE the `_` catch-all
+                Request::Fetch { group, topic, partition, max_messages } => {
+                    match broker.fetch(&group, &topic, partition, max_messages as usize).await {
+                        Ok((messages, next_offset)) => {
+                            let resp_msgs = messages.into_iter().map(|m| (m.offset, m.key, m.payload)).collect();
+                            Response::FetchResult { partition, next_offset, messages: resp_msgs }
+                        },
+                        Err(e) => Response::Error(e),
+                    }
+                },
             };
 
             let mut response_buf = BytesMut::new();

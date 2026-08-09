@@ -30,4 +30,14 @@ impl Partition {
         self.next_offset += 1;
         offset
     }
+
+    pub fn fetch(&self, offset: u64, max_messages: usize) -> Vec<Message> {
+        let start = offset as usize;
+        if start >= self.messages.len() {
+            return Vec::new();
+        }
+        let end = std::cmp::min(start + max_messages, self.messages.len());
+        self.messages[start..end].to_vec()
+    }
+
 }

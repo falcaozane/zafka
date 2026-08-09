@@ -24,9 +24,10 @@ pub enum Request {
         payload: Vec<u8>,
     },
     Fetch {
+        group: String,
         topic: String,
         partition: u32,
-        offset: u64,
+        max_messages: u32,
     },
     CreateTopic {
         topic: String,
@@ -37,7 +38,11 @@ pub enum Request {
 #[derive(Debug, Serialize, Deserialize)]
 pub enum Response {
     ProduceAck { partition: u32, offset: u64 },
-    FetchResult { partition: u32, offset: u64, payload: Vec<u8> },
+    FetchResult { 
+        partition: u32, 
+        next_offset: u64, 
+        messages: Vec<(u64, Option<String>, Vec<u8>)> // (offset, key, payload)
+    },
     Success,
     Error(String),
 }
